@@ -7,6 +7,7 @@ interface ChatWindowProps {
   productId: string;
   sellerId: string;
   sellerName: string;
+  currentUserId: string;
   onClose: () => void;
 }
 
@@ -14,6 +15,7 @@ export function ChatWindow({
   productId,
   sellerId,
   sellerName,
+  currentUserId,
   onClose,
 }: ChatWindowProps) {
   const [text, setText] = useState("");
@@ -92,7 +94,7 @@ export function ChatWindow({
           </p>
         ) : (
           messages.map((msg) => {
-            const isMe = msg.senderId === "dev-user-123"; // Active tester profile context flag
+            const isMe = msg.senderId === currentUserId; // Active tester profile context flag
             return (
               <div
                 key={msg.id}

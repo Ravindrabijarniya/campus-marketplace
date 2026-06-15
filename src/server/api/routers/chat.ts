@@ -60,4 +60,30 @@ export const chatRouter = createTRPCRouter({
 
       return newMessage;
     }),
+
+  getInbox: protectedProcedure.query(async ({ ctx }) => {
+    const currentUserId = ctx.session.user.id;
+
+    // Fetch all chats where the logged-in student is either the buyer OR the seller
+    return await ctx.db.query.chats.findMany({
+      where: or(
+        eq(chats.buyerId, currentUserId),
+        eq(chats.sellerId, currentUserId),
+      ),
+      orderBy: [desc(chats.createdAt)],
+      with: {
+        // Include the linked product context metadata
+        product: {
+          with: {
+            seller: true, // 🟢 ADD THIS: Pulls the user object who owns the item
+          },
+        },
+
+        messages: {
+          orderBy: (msgTable, { desc }) => [desc(msgTable.createdAt)],
+          limit: 1,
+        },
+      },
+    });
+  }),
 });

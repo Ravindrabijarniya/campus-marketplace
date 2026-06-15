@@ -141,15 +141,9 @@ export const products = createTable(
   (t) => [index("product_seller_id_idx").on(t.sellerId)],
 );
 
-export const productsRelations = relations(products, ({ one }) => ({
-  seller: one(users, { fields: [products.sellerId], references: [users.id] }),
-}));
-
-
-
-
-
-
+// export const productsRelations = relations(products, ({ one }) => ({
+//   seller: one(users, { fields: [products.sellerId], references: [users.id] }),
+// }));
 
 export const chats = createTable("chat", (d) => ({
   id: d
@@ -157,12 +151,12 @@ export const chats = createTable("chat", (d) => ({
     .notNull()
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
-  
+
   productId: d
-    .uuid() 
+    .uuid()
     .notNull()
     .references(() => products.id, { onDelete: "cascade" }),
-    
+
   buyerId: d
     .varchar({ length: 255 })
     .notNull()
@@ -196,4 +190,31 @@ export const messages = createTable("message", (d) => ({
     .timestamp({ mode: "date", withTimezone: true })
     .defaultNow()
     .notNull(),
+}));
+
+export const chatsRelations = relations(chats, ({ one, many }) => ({
+  product: one(products, {
+    fields: [chats.productId],
+    references: [products.id],
+  }),
+  messages: many(messages),
+}));
+
+// 2. Messages Relations Configuration (Crucial for Drizzle to find the reference)
+export const messagesRelations = relations(messages, ({ one }) => ({
+  chat: one(chats, {
+    fields: [messages.chatId],
+    references: [chats.id],
+  }),
+}));
+
+export const productsRelations = relations(products, ({ one, many }) => ({
+  // Ensure the variable names inside many() match your exported schema variables!
+  chats: many(chats),
+
+  // Example if you have a seller relationship mapping, make sure it matches:
+  seller: one(users, {
+    fields: [products.sellerId],
+    references: [users.id],
+  }),
 }));

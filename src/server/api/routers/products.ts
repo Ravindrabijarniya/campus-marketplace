@@ -131,4 +131,21 @@ export const productsRouter = createTRPCRouter({
 
       return { success: true };
     }),
+
+  markAsSold: protectedProcedure
+    .input(z.object({ id: z.string().uuid() })) // Expects a valid product UUID
+    .mutation(async ({ ctx, input }) => {
+      const updatedListing = await ctx.db
+        .update(products)
+        .set({ status: "sold" }) // 🚀 Update the string status to sold
+        .where(
+          and(
+            eq(products.id, input.id),
+            eq(products.sellerId, ctx.session.user.id), // Ensure only the owner can mark it sold!
+          ),
+        )
+        .returning();
+
+      return updatedListing;
+    }), 
 });
